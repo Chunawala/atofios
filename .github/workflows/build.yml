@@ -1,4 +1,5 @@
-name: Build Atofios (Windows)
+
+      name: Build Atofios (Windows)
 on:
   workflow_dispatch:
 jobs:
@@ -35,16 +36,18 @@ jobs:
         with: { name: atofios-assets }
       - name: Get FreeCAD 1.1.4 source
         shell: bash
-        run: git clone --depth 1 --branch 1.1.4 --recurse-submodules --shallow-submodules https://github.com/FreeCAD/FreeCAD.git fc
+        run: |
+          git config --global core.longpaths true
+          git clone --depth 1 --branch 1.1.4 --recurse-submodules --shallow-submodules https://github.com/FreeCAD/FreeCAD.git fc
       - name: Apply Atofios branding
         shell: bash
         run: |
           tar xzf assets.tgz -C fc
           bash brand/apply_branding.sh fc
           cd fc
-          git -c user.name=ci -c user.email=ci@example.com apply package/disable_git_info.patch
-          git -c user.name=ci -c user.email=ci@example.com commit -qam "Atofios build"
-          python3 package/scripts/write_version_info.py ../freecad_version.txt || true
+          git config user.email ci@example.com
+          git config user.name ci
+          python3 package/scripts/write_version_info.py ../freecad_version.txt
       - uses: prefix-dev/setup-pixi@v0.9.3
         with:
           pixi-version: v0.59.0
@@ -71,7 +74,7 @@ jobs:
           if [ -x /c/ProgramData/chocolatey/tools/shimgen.exe ]; then
             /c/ProgramData/chocolatey/tools/shimgen.exe --gui -p bin/Atofios.exe -i "$(pwd)/../../../../package/WindowsInstaller/icons/FreeCAD.ico" -o "$(pwd)/Atofios.exe"
           fi
-          cp -r "$GITHUB_WORKSPACE/addon/HarshilsModification" Mod/HarshilsModification
+          cp -r "$(cygpath -u "$GITHUB_WORKSPACE")/addon/HarshilsModification" Mod/HarshilsModification
           cd ..
           mv "$D" Atofios_1.1.4
           7z a -t7z -mx7 -mmt=on Atofios_1.1.4-Windows-x64.7z Atofios_1.1.4
