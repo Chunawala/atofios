@@ -20,7 +20,7 @@ jobs:
   build:
     needs: assets
     runs-on: windows-2022
-    timeout-minutes: 340
+    timeout-minutes: 359
     env:
       PIXI_CACHE_DIR: 'D:\rattler'
       RATTLER_CACHE_DIR: 'D:\rattler'
@@ -52,7 +52,8 @@ jobs:
           p='package/rattler-build/build.bat'
           s=open(p,newline='').read()
           nl='\r\n' if '\r\n' in s else '\n'
-          flags=''.join('    -D %s=OFF ^%s' % (f, nl) for f in ['BUILD_ROBOT','BUILD_OPENSCAD','BUILD_POINTS','BUILD_REVERSEENGINEERING','BUILD_INSPECTION','BUILD_BIM'])
+          flags=''.join('    -D %s=OFF ^%s' % (f, nl) for f in ['BUILD_ROBOT','BUILD_OPENSCAD','BUILD_POINTS','BUILD_REVERSEENGINEERING','BUILD_INSPECTION','BUILD_BIM','ENABLE_DEVELOPER_TESTS'])
+          flags+='    -D FREECAD_USE_PCH=ON ^'+nl
           assert '    -B build ^' in s
           s=s.replace('    -B build ^', flags+'    -B build ^', 1)
           open(p,'w',newline='').write(s)
@@ -65,7 +66,7 @@ jobs:
           pixi-version: v0.59.0
           cache: false
           run-install: false
-      - name: Build FreeCAD - slow, 1.5 to 3 hours
+      - name: Build FreeCAD - slow, 2 to 4 hours
         shell: bash
         working-directory: fc/package/rattler-build
         run: pixi install
